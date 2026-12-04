@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>CRM Funnel and CP Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f5f8;--card:#fff;--ink:#16202b;--mut:#5b6877;--line:#dde3ea;--pri:#1f5f7a;--pri2:#a9cbdb;--bad:#b3322a;--ok:#2d7a57;--warn:#b7791f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e151c;--card:#16202a;--ink:#e8edf2;--mut:#9aa7b5;--line:#2a3846;--pri:#5fb0d0;--pri2:#27485a;--bad:#ef7d74;--ok:#5fc397;--warn:#e0b05a}}
+:root[data-theme="dark"]{--bg:#0e151c;--card:#16202a;--ink:#e8edf2;--mut:#9aa7b5;--line:#2a3846;--pri:#5fb0d0;--pri2:#27485a;--bad:#ef7d74;--ok:#5fc397;--warn:#e0b05a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:22px 20px 8px;max-width:1180px;margin:0 auto}h1{font-size:22px;margin:0 0 4px;font-weight:600}header p{margin:0;color:var(--mut);max-width:80ch}
+main{max-width:1180px;margin:0 auto;padding:8px 20px 40px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+h2{font-size:15px;margin:0 0 2px;font-weight:600}.sub{color:var(--mut);margin:0 0 12px;font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.k b{display:block;font-size:24px;font-weight:600;line-height:1.2}.k span{color:var(--mut);font-size:12px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.row{display:grid;grid-template-columns:120px 1fr 118px;gap:10px;align-items:center;margin:7px 0}
+.bar{height:20px;background:var(--pri2);border-radius:3px;position:relative;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri)}
+.row small{color:var(--mut);text-align:right}.row .l{font-weight:500}
+.mini{display:grid;grid-template-columns:96px 1fr 70px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.mini .bar{height:14px}.mini .bar i.bad{background:var(--bad)}.mini .bar i.ok{background:var(--ok)}.mini em{font-style:normal;color:var(--mut);text-align:right}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.tabs button{font:inherit;border:1px solid var(--line);background:transparent;color:var(--ink);padding:4px 10px;border-radius:999px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--pri);border-color:var(--pri);color:#fff}.tabs button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child,th.t,td.t{text-align:left}th{font-weight:500;color:var(--mut);font-size:12px}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;background:var(--pri2);color:var(--ink)}
+.bad{color:var(--bad)}.ok{color:var(--ok)}.note{color:var(--mut);font-size:12px;margin-top:8px}
+.cell{display:inline-block;height:8px;border-radius:2px;background:var(--pri);vertical-align:middle;margin-right:6px}
+</style></head><body>
+<header><h1>Resale CRM: funnel, channel partners, localities and RMs</h1>
+<p>Sample CRM export, 27 May to 30 Nov 2026. 2,770 rows cleaned to 2,710 unique visits (60 exact duplicates removed, locality spellings merged). Conversion uses visits scheduled as the base unless stated.</p></header>
+<main>
+<section class="kpis" id="kpis"></section>
+<section class="card"><h2>Funnel: scheduled to registered</h2><p class="sub">Bar length is share of all scheduled visits. Right column is conversion from the previous step.</p><div id="funnel"></div><div id="fnote" class="note"></div></section>
+<section class="g2">
+<div class="card"><h2>Why buyers drop before the visit</h2><p class="sub">No-show rate by days between lead creation and scheduled visit.</p><div id="lag"></div><p class="note">Waiting 4 to 7 days more than doubles the no-show rate versus a same-day visit.</p></div>
+<div class="card"><h2>What lifts offers</h2><p class="sub">Offer rate among completed visits, by number of revisits.</p><div id="rev"></div><p class="sub" style="margin-top:14px">By feedback captured.</p><div id="fb"></div></div>
+<div class="card"><h2>Token size and forfeits</h2><p class="sub">Share of resolved bookings (registered or forfeited) that were forfeited. Pending bookings excluded.</p><div id="tok"></div><p class="note">Tokens of Rs 50k or less forfeit about 44% of the time. Rs 1 lakh or more: about 24%.</p></div>
+</section>
+<section class="card"><h2>CP segments</h2><p class="sub">Rules: dormant = no visit in the last 60 days of data. High visits, low bookings = 25 or more visits and conversion below the 4.9% average. Fast closer = 3 or more bookings and median 10 days or less from visit to booking. Hidden potential = under 25 visits, 2 or more bookings, conversion at least 9.8% (2x average).</p><div class="tw"><table id="segs"></table></div></section>
+<section class="card"><h2>CP leaderboard</h2><div class="tabs" id="segtabs"></div><div class="tw"><table id="lb"></table></div><p class="note">Top 20 by bookings. Days to book is the median from visit to booking date. Recency is days since last scheduled visit.</p></section>
+<section class="card"><h2>Locality and RM view</h2><div class="tabs" id="vtabs"></div><div class="tw"><table id="lr"></table></div><p class="note">Offer rate = offers divided by completed visits. Forfeit rate = forfeited divided by registered plus forfeited. Small counts, so read direction not decimals.</p></section>
+</main>
+<script>
+const D={"funnel":[["Scheduled",2710],["Visit done",1759],["Revisited",535],["Offer made",141],["Booked",133],["Registered",71]],"loc":{"Central Noida":[230,26.5,149,6,6,4,0],"Crossings Republik":[288,25.0,201,15,15,6,6],"Dwarka Expressway":[194,29.9,118,10,10,7,2],"Golf Course Ext":[327,30.6,198,17,16,6,8],"Greater Noida":[351,25.4,231,22,21,11,6],"Indirapuram":[190,33.7,107,15,14,9,1],"New Gurgaon":[192,24.5,119,8,8,5,1],"Noida Expressway":[198,30.8,125,10,10,4,4],"Noida Extension":[312,24.4,217,16,13,8,3],"Raj Nagar Extension":[194,24.2,129,7,7,4,0],"Sohna Road":[234,21.8,165,15,13,7,2]},"rm":{"RM-01":[300,28.0,192,10,9,3,1],"RM-02":[334,28.1,213,23,22,12,7],"RM-03":[323,27.6,204,18,18,10,4],"RM-04":[320,27.2,207,18,17,10,1],"RM-05":[296,27.0,200,16,15,8,7],"RM-06":[339,27.7,214,20,19,8,7],"RM-07":[341,24.0,227,13,10,9,1],"RM-08":[349,24.4,234,20,20,9,4],"Unassigned":[108,28.7,68,3,3,2,1]},"lag":{"Same day":[657,17.8],"1 day":[713,20.1],"2-3 days":[695,26.9],"4-7 days":[645,43.3]},"tok":{"25000":[26,8,11,7],"50000":[27,10,12,5],"100000":[50,9,31,10],"200000":[30,6,17,7]},"rev":{"0":[1224,4.7],"1":[321,10.6],"2":[149,20.8],"3":[65,27.7]},"fb":{"(blank)":[461,0.0],"Layout issue":[80,11.2],"Liked":[304,21.1],"Loan issue":[85,9.4],"Location issue":[185,7.0],"Price high":[375,7.5],"Thinking":[269,7.1]},"cps":[["CP205",52,35,12,8,2,23.1,9.0,19,"Fast closer"],["CP157",53,34,8,4,1,15.1,6.5,0,"Fast closer"],["CP224",50,30,6,5,1,12.0,8.0,2,"Fast closer"],["CP115",31,20,5,2,3,16.1,9.0,21,"Fast closer"],["CP079",37,24,5,3,1,13.5,22.0,2,"Core / steady"],["CP113",9,7,4,2,0,44.4,2.5,18,"Fast closer"],["CP122",11,9,4,3,0,36.4,8.0,1,"Fast closer"],["CP117",28,20,4,2,2,14.3,8.0,2,"Fast closer"],["CP226",5,3,3,0,2,60.0,16.0,45,"Hidden potential"],["CP218",39,25,3,1,0,7.7,11.0,0,"Core / steady"],["CP053",65,37,3,2,1,4.6,11.0,1,"High visits, low bookings"],["CP150",72,48,3,2,0,4.2,21.0,6,"High visits, low bookings"],["CP009",76,47,3,0,1,3.9,20.0,0,"High visits, low bookings"],["CP043",5,2,2,1,1,40.0,4.5,31,"Hidden potential"],["CP195",5,4,2,2,0,40.0,2.5,21,"Hidden potential"],["CP187",7,6,2,1,0,28.6,18.0,15,"Hidden potential"],["CP170",8,5,2,1,0,25.0,36.0,22,"Hidden potential"],["CP220",9,7,2,1,1,22.2,16.5,12,"Hidden potential"],["CP225",9,9,2,1,0,22.2,9.5,0,"Hidden potential"],["CP190",12,10,2,0,0,16.7,2.0,1,"Hidden potential"]],"segs":{"Core / steady":[121,889,44,24,11],"Dormant":[27,51,2,2,0],"Fast closer":[7,234,43,26,9],"Hidden potential":[10,90,21,8,4],"High visits, low bookings":[23,1446,23,11,9]},"status":{"Done":1759,"No-show":726,"Gate rejected":127,"Cancelled":98},"book":{"Registered":71,"Forfeited":33,"Agreement pending":29}};
+const $=id=>document.getElementById(id),f=(n)=>n.toLocaleString('en-IN'),p=(a,b,d=1)=>b?(a/b*100).toFixed(d)+'%':'-';
+const F=D.funnel,tot=F[0][1];
+$('kpis').innerHTML=[[f(tot),'Visits scheduled'],[p(F[1][1],tot),'Visits completed'],[f(F[3][1]),'Offers made'],[f(F[4][1]),'Bookings ('+p(F[4][1],tot)+' of visits)'],[f(F[5][1]),'Registered'],[p(D.book.Forfeited,D.book.Forfeited+D.book.Registered),'Forfeit rate (resolved)']].map(x=>`<div class="card k"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+$('funnel').innerHTML=F.map((s,i)=>`<div class="row"><span class="l">${s[0]}</span><div class="bar"><i style="width:${s[1]/tot*100}%"></i></div><small>${f(s[1])}${i?' · '+p(s[1],F[i-1][1],0)+' of prior':''}</small></div>`).join('');
+$('fnote').innerHTML=`Not in the main line: ${D.status['No-show']} no-shows, ${D.status['Gate rejected']} gate rejections, ${D.status['Cancelled']} cancellations before the visit; after booking, ${D.book.Forfeited} forfeited and ${D.book['Agreement pending']} still pending. Revisit is a booster, not a gate: 58 of 141 offers came with zero revisits.`;
+const mini=(rows,max,cls)=>rows.map(r=>`<div class="mini"><span>${r[0]}</span><div class="bar"><i class="${cls(r[1])}" style="width:${r[1]/max*100}%"></i></div><em>${r[1]}% <span title="n">(${r[2]})</span></em></div>`).join('');
+$('lag').innerHTML=mini(Object.entries(D.lag).map(([k,v])=>[k,v[1],f(v[0])]),50,v=>v>25?'bad':'');
+$('rev').innerHTML=mini(Object.entries(D.rev).map(([k,v])=>[k+' revisits',v[1],f(v[0])]),30,v=>'ok');
+$('fb').innerHTML=mini(Object.entries(D.fb).sort((a,b)=>b[1][1]-a[1][1]).map(([k,v])=>[k,v[1],f(v[0])]),30,v=>v<1?'bad':'');
+$('tok').innerHTML=mini(Object.entries(D.tok).map(([k,v])=>{const r=v[1]+v[2];return['Rs '+(k/1e5)+' lakh',+(v[1]/r*100).toFixed(1),r]}),50,v=>v>30?'bad':'ok');
+$('segs').innerHTML='<tr><th>Segment</th><th>CPs</th><th>Visits</th><th>Share of visits</th><th>Bookings</th><th>Conv.</th><th>Registered</th><th>Forfeited</th></tr>'+Object.entries(D.segs).sort((a,b)=>b[1][1]-a[1][1]).map(([k,v])=>`<tr><td>${k}</td><td>${v[0]}</td><td>${f(v[1])}</td><td>${p(v[1],tot,0)}</td><td>${v[2]}</td><td>${p(v[2],v[1])}</td><td>${v[3]}</td><td>${v[4]}</td></tr>`).join('');
+let seg='All';const segs=['All',...Object.keys(D.segs)];
+function lb(){$('segtabs').innerHTML=segs.map(s=>`<button aria-pressed="${s==seg}" data-s="${s}">${s}</button>`).join('');
+$('lb').innerHTML='<tr><th>CP</th><th class="t">Segment</th><th>Visits</th><th>Done</th><th>Booked</th><th>Reg.</th><th>Forf.</th><th>Conv.</th><th>Days to book</th><th>Recency</th></tr>'+D.cps.filter(r=>seg=='All'||r[9]==seg).map(r=>`<tr><td>${r[0]}</td><td class="t"><span class="pill">${r[9]}</span></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td class="${r[5]>1?'bad':''}">${r[5]}</td><td>${r[6]}%</td><td>${r[7]??'-'}</td><td>${r[8]}d</td></tr>`).join('');
+document.querySelectorAll('#segtabs button').forEach(b=>b.onclick=()=>{seg=b.dataset.s;lb()})}
+lb();
+let view='loc';
+function lr(){$('vtabs').innerHTML=[['loc','By locality'],['rm','By RM']].map(v=>`<button aria-pressed="${v[0]==view}" data-v="${v[0]}">${v[1]}</button>`).join('');
+const rows=Object.entries(D[view]).sort((a,b)=>b[1][0]-a[1][0]);const mx=Math.max(...rows.map(r=>r[1][4]/r[1][0]));
+$('lr').innerHTML='<tr><th>'+(view=='loc'?'Locality':'RM')+'</th><th>Visits</th><th>No-show</th><th>Offer rate</th><th>Booked</th><th>Conv.</th><th>Registered</th><th>Forfeited</th><th>Forfeit rate</th></tr>'+rows.map(([k,v])=>{const c=v[4]/v[0];const fr=v[5]+v[6];return`<tr><td>${k}</td><td>${v[0]}</td><td>${v[1]}%</td><td>${p(v[3],v[2])}</td><td>${v[4]}</td><td><span class="cell" style="width:${c/mx*46}px"></span>${(c*100).toFixed(1)}%</td><td>${v[5]}</td><td>${v[6]}</td><td class="${fr&&v[6]/fr>.4?'bad':''}">${fr?(v[6]/fr*100).toFixed(0)+'%':'-'}</td></tr>`}).join('');
+document.querySelectorAll('#vtabs button').forEach(b=>b.onclick=()=>{view=b.dataset.v;lr()})}
+lr();
+</script></body></html>
